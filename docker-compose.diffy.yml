@@ -1,0 +1,22 @@
+services:
+  llm-api:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/app/models
+    env_file:
+      - .env
+    networks:
+      - mythos-net
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  mythos-net:
+    external: true

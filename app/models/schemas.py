@@ -1,9 +1,14 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Union
+from fastapi import UploadFile
+
+class ImageInput(BaseModel):
+    type: str  # "url", "base64", or "binary"
+    data: str  # URL, base64 encoded image, or binary data
 
 class ChatMessage(BaseModel):
     role: str
-    content: str
+    content: Union[str, List[Union[str, ImageInput]]]
 
 class ModelConfig(BaseModel):
     temperature: float = 0.8
@@ -19,7 +24,18 @@ class ChatRequest(BaseModel):
 class SimpleChatRequest(BaseModel):
     system_prompt: str = "You are a helpful assistant."
     user_prompt: str
-    images: Optional[List[str]] = None
+    image_urls: Optional[List[str]] = None
+    config: Optional[ModelConfig] = ModelConfig()
+
+class VisionChatRequest(BaseModel):
+    system_prompt: str = "You are a helpful assistant."
+    user_prompt: str
+    images: Optional[List[ImageInput]] = None
+    config: Optional[ModelConfig] = ModelConfig()
+
+class VisionUploadRequest(BaseModel):
+    system_prompt: str = "You are a helpful assistant."
+    user_prompt: str
     config: Optional[ModelConfig] = ModelConfig()
 
 class ChatResponse(BaseModel):
@@ -30,6 +46,7 @@ class ModelInfo(BaseModel):
     path: str
     size: int
     loaded: bool
+    is_vision: bool = False
 
 class LoadModelRequest(BaseModel):
     name: str

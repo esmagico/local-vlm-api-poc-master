@@ -12,9 +12,13 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 async def chat_completion_sync(request: SimpleChatRequest, username: str = Depends(authenticate)):
     """Synchronous chat completion"""
     try:
+        user_content = request.user_prompt
+        if request.images:
+            user_content += f" [Images: {len(request.images)} image(s) provided]"
+        
         messages = [
             {"role": "system", "content": request.system_prompt},
-            {"role": "user", "content": request.user_prompt}
+            {"role": "user", "content": user_content}
         ]
         
         content = llm_service.chat_completion(messages, request.config, stream=False)
@@ -28,9 +32,13 @@ async def chat_completion_sync(request: SimpleChatRequest, username: str = Depen
 async def chat_completion_stream(request: SimpleChatRequest, username: str = Depends(authenticate)):
     """Server-Sent Events streaming chat completion"""
     try:
+        user_content = request.user_prompt
+        if request.images:
+            user_content += f" [Images: {len(request.images)} image(s) provided]"
+        
         messages = [
             {"role": "system", "content": request.system_prompt},
-            {"role": "user", "content": request.user_prompt}
+            {"role": "user", "content": user_content}
         ]
         
         def generate_sse():

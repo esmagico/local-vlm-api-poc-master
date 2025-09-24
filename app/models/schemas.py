@@ -19,6 +19,7 @@ class ChatRequest(BaseModel):
 class SimpleChatRequest(BaseModel):
     system_prompt: str = "You are a helpful assistant."
     user_prompt: str
+    images: Optional[List[str]] = None
     config: Optional[ModelConfig] = ModelConfig()
 
 class ChatResponse(BaseModel):
